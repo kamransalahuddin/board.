@@ -3,6 +3,9 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
+/* The hosted demo (src/demo, scripts/) uses plain CSS; keep it out of the shipped page's utilities. */
+@source not "./demo";
+@source not "../scripts";
 
 /* Light/dark follow the OS (docs/ui.md). */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));

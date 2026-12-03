@@ -1,0 +1,13 @@
+.venv
+build
+*.egg-info
+.pytest_cache
+.playwright-mcp
+.claude
+_bmad
+_bmad-output
+tests
+docs
+**/node_modules
+web/dist-demo
+.board
