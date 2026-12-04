@@ -20,17 +20,43 @@ export function postTitle(post: Post) {
     post.kind
   )
 }
+/** First line of prose in a Markdown body, as plain text: skips headings, fenced code and rules,
+ * drops list/quote markers, emphasis, inline-code ticks and link targets. */
+function firstMarkdownLine(source: string): string | undefined {
+  let fenced = false
+  for (const raw of source.split("\n")) {
+    const l = raw.trim()
+    if (/^(```|~~~)/.test(l)) {
+      fenced = !fenced
+      continue
+    }
+    if (fenced || !l || /^#{1,6}(\s|$)/.test(l) || /^([-*_]\s*){3,}$/.test(l)) continue
+    const text = l
+      .replace(/^(>\s*)+/, "")
+      .replace(/^([-*+]|\d+[.)])\s+(\[[ xX]\]\s+)?/, "")
+      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/`([^`]*)`/g, "$1")
+      .replace(/(\*\*|__|~~)(.+?)\1/g, "$2")
+      .replace(/(^|[^\w*])[*_](\S(?:.*?\S)?)[*_](?![\w*])/g, "$1$2")
+      .trim()
+    if (text) return text
+  }
+}
+
 /**
  * First line of an open question's body, for list views, so a vague title ("Need you") still
- * shows what is being asked. Null when the post isn't an open question, has no text body, or
- * the title is already that line.
+ * shows what is being asked. Markdown is flattened to plain text. Null when the post isn't an
+ * open question, isn't text or Markdown (a log's first line isn't the question), or the title
+ * is already that line.
  */
 export function questionPreview(post: Post): string | null {
   if (!isQuestion(post) || !post.title) return null
-  const line = String(post.payload.text || post.payload.markdown || "")
-    .split("\n")
-    .map((l) => l.trim())
-    .find(Boolean)
+  const line =
+    post.kind === "text"
+      ? String(post.payload.text ?? "").split("\n").map((l) => l.trim()).find(Boolean)
+      : post.kind === "markdown"
+        ? firstMarkdownLine(String(post.payload.markdown ?? ""))
+        : undefined
   if (!line || line === post.title) return null
   return line.length > 160 ? line.slice(0, 159) + "…" : line
 }

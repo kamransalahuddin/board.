@@ -107,3 +107,23 @@ describe("questionPreview", () => {
     expect(questionPreview(ask({ kind: "table", payload: { columns: [], rows: [] } }))).toBeNull()
   })
 })
+
+describe("questionPreview with Markdown and logs", () => {
+  const md = (markdown: string) =>
+    questionPreview(post("q", 1, { status: "blocked", title: "Need you", kind: "markdown", payload: { markdown } }))
+
+  it("flattens Markdown to the first line of prose", () => {
+    expect(md("## Schema change\n**Can I drop** the `sessions` table?")).toBe("Can I drop the sessions table?")
+    expect(md("- [Ship](https://x.dev) it _today_?")).toBe("Ship it today?")
+    expect(md("> 1. Merge ~~now~~ or later?")).toBe("Merge now or later?")
+    expect(md("```\nrm -rf old/\n```\n---\nRun this?")).toBe("Run this?")
+    expect(md("Keep snake_case and 2*3*4 as is?")).toBe("Keep snake_case and 2*3*4 as is?")
+  })
+
+  it("leaves plain text alone and skips logs", () => {
+    const text = post("q", 1, { status: "blocked", title: "Need you", payload: { text: "**literal** ok?" } })
+    expect(questionPreview(text)).toBe("**literal** ok?")
+    const log = post("q", 1, { status: "blocked", title: "Build failed", kind: "log", payload: { text: "vite building..." } })
+    expect(questionPreview(log)).toBeNull()
+  })
+})
