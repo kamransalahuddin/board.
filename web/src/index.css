@@ -235,11 +235,28 @@
   min-height: 100dvh;
   text-align: center;
 }
+:root {
+  --mast-h: 71px; /* header height; the agent map starts this far down, under the header */
+}
 .mast {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 2;
   flex: none;
   padding: 25px 16px 8px;
+}
+/* No bar: whatever passes behind the header is Gaussian-blurred, fading out toward its bottom edge. */
+.mast::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -16px;
+  z-index: -1;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--background) 60%, transparent);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
 }
 .brand,
 .switcher,
@@ -345,8 +362,24 @@
 }
 #root:has(> .map-viewport) {
   height: 100dvh;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+/* On the agent map the header floats over the map (same grid cell), so cards pan behind it. */
+#root:has(> .map-viewport) > .mast,
+#root:has(> .map-viewport) > .map-viewport {
+  grid-area: 2 / 1;
+}
+#root:has(> .map-viewport) > .mast {
+  align-self: start;
+  pointer-events: none; /* drags that start behind the header still pan the map */
+}
+#root:has(> .map-viewport) > .mast :is(a, button, [role="status"]) {
+  pointer-events: auto;
+}
+.map-plane {
+  padding-top: var(--mast-h);
 }
 .map-viewport {
   min-height: 0;
@@ -681,6 +714,9 @@ input:focus-visible {
   outline-offset: -3px;
 }
 @media (max-width: 700px) {
+  :root {
+    --mast-h: 60px;
+  }
   .mast {
     padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
   }
