@@ -523,6 +523,10 @@
   font: 13px/1.5 var(--font-mono);
   color: var(--muted-foreground);
 }
+.activity .preview {
+  color: var(--muted-foreground);
+  text-align: center;
+}
 .branches {
   width: min(155px, 90%);
 }

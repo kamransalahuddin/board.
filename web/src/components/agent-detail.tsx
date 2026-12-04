@@ -20,6 +20,20 @@ export function postTitle(post: Post) {
     post.kind
   )
 }
+/**
+ * First line of an open question's body, for list views, so a vague title ("Need you") still
+ * shows what is being asked. Null when the post isn't an open question, has no text body, or
+ * the title is already that line.
+ */
+export function questionPreview(post: Post): string | null {
+  if (!isQuestion(post) || !post.title) return null
+  const line = String(post.payload.text || post.payload.markdown || "")
+    .split("\n")
+    .map((l) => l.trim())
+    .find(Boolean)
+  if (!line || line === post.title) return null
+  return line.length > 160 ? line.slice(0, 159) + "…" : line
+}
 export function Time({ value }: { value: string }) {
   const [now, setNow] = useState(Date.now)
   useEffect(() => {

@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from "react"
-import { AgentDetail, postTitle, Time } from "@/components/agent-detail"
+import { AgentDetail, postTitle, questionPreview, Time } from "@/components/agent-detail"
 import { AgentTree } from "@/components/agent-tree"
 import { PanSurface } from "@/components/pan-surface"
 import { Header } from "@/components/header"
@@ -109,6 +109,7 @@ export function App() {
                   const node = byPath.get(
                     p.agent.split("/").filter(Boolean).join("/"),
                   )!
+                  const preview = questionPreview(p)
                   return (
                     <li key={p.id}>
                       <TweetCard>
@@ -118,6 +119,7 @@ export function App() {
                             {node.name} · {node.role}
                           </strong>
                           <span>{postTitle(p)}</span>
+                          {preview && <span className="preview">{preview}</span>}
                           <Time value={p.updated_at} />
                         </a>
                       </TweetCard>

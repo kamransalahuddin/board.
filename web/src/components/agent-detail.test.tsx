@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { Fragment, isValidElement, type ReactElement, type ReactNode } from "react"
-import { AgentDetail } from "./agent-detail"
+import { AgentDetail, questionPreview } from "./agent-detail"
 import { buildAgents } from "@/lib/agents"
 import type { Post } from "@/lib/types"
 
@@ -87,5 +87,23 @@ describe("AgentDetail shows what the agent and its subagents posted", () => {
   it("a subagent's open question is not shown as a plain card on the parent", () => {
     const { top } = rendered([post("p_start", 1), post("p_q", 2, { agent: "lead/x", status: "blocked" })])
     expect(top.some((e) => e.key === "p_q")).toBe(false)
+  })
+})
+
+describe("questionPreview", () => {
+  const ask = (extra: Partial<Post>) =>
+    post("q", 1, { status: "blocked", title: "Need you", ...extra })
+
+  it("shows the first body line of an open question under a vague title", () => {
+    expect(questionPreview(ask({ payload: { text: "\nDrop the table?\nmore" } }))).toBe("Drop the table?")
+    expect(questionPreview(ask({ kind: "markdown", payload: { markdown: "Ship it?" } }))).toBe("Ship it?")
+  })
+
+  it("stays quiet when there is nothing extra to show", () => {
+    expect(questionPreview(ask({ status: "info", payload: { text: "x" } }))).toBeNull()
+    expect(questionPreview(ask({ payload: { text: "x", reply: "yes" } }))).toBeNull()
+    expect(questionPreview(ask({ title: null, payload: { text: "x" } }))).toBeNull()
+    expect(questionPreview(ask({ payload: { text: "Need you" } }))).toBeNull()
+    expect(questionPreview(ask({ kind: "table", payload: { columns: [], rows: [] } }))).toBeNull()
   })
 })
