@@ -2,7 +2,7 @@
 import { useState } from "react"
 import "./demo-bar.css"
 
-const REPO = "https://github.com/kamransalahuddin/board"
+const REPO = "https://github.com/kamransalahuddin/board."
 const INSTALL = `pip install git+${REPO}`
 
 export function DemoBar() {

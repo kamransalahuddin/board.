@@ -8,7 +8,7 @@ you watch `board serve` from your phone or desktop.
 ## Install (one command; Python ≥ 3.10, Linux/macOS)
 
 ```sh
-pip install git+https://github.com/kamransalahuddin/board    # or: uv tool install git+…  /  pipx install git+…
+pip install git+https://github.com/kamransalahuddin/board.   # or: uv tool install git+…  /  pipx install git+…
 # from a clone or the ZIP: pip install .
 ```
 
