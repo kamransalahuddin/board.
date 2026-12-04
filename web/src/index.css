@@ -245,18 +245,22 @@
   flex: none;
   padding: 25px 16px 8px;
 }
-/* No bar: whatever passes behind the header is Gaussian-blurred, fading out toward its bottom edge. */
-.mast::before {
+/* No bar: only a soft oval around the logo blurs what passes behind it, fading out at its edges. */
+.mast .brand {
+  position: relative;
+  isolation: isolate;
+}
+.mast .brand::before {
   content: "";
   position: absolute;
-  inset: 0 0 -16px;
+  inset: -18px -40px;
   z-index: -1;
   pointer-events: none;
   background: color-mix(in srgb, var(--background) 60%, transparent);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
-  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent);
+  mask-image: radial-gradient(closest-side, #000 55%, transparent);
 }
 .brand,
 .switcher,
