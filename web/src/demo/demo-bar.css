@@ -49,3 +49,14 @@
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
+
+/* Phones: keep the demo clean. No install bar and no "drag to explore" hint (or the space kept for it). */
+@media (max-width: 700px) {
+  .demo-bar,
+  .map-hint {
+    display: none;
+  }
+  #root:has(> .map-viewport) {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
